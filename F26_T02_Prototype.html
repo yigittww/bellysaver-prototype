@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BellySaver — Food Outlet | Curated Grocery Boxes &amp; Click-and-Collect</title>
+<style>
+  :root{
+    --brand:#1f5fa8; --brand-dark:#174a84; --brand-light:#e8f1fb; --brand-2:#3a7bd0; --brand-mid:#7fa8d9; --onbrand-soft:#c9def6;
+    --amber:#f5a623; --amber-dark:#d98a06;
+    --ink:#1c2733; --muted:#5b6b7a; --line:#dde5ea;
+    --bg:#f5f7f5; --card:#ffffff; --red:#c0392b; --red-bg:#fdecea;
+    --blue:#1f5fa8; --blue-bg:#e8f1fb;
+    --shadow:0 2px 10px rgba(20,40,30,.08);
+    --radius:14px;
+  }
+  body.veg{--brand:#177245; --brand-dark:#0f5132; --brand-light:#e7f4ec; --brand-2:#2b8a57; --brand-mid:#9fc6ae; --onbrand-soft:#bfe3cf;}
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.45;}
+  a{color:var(--brand); text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  input,select{font-family:inherit;}
+
+  /* ---------- Header ---------- */
+  header.topbar{background:var(--brand-dark); color:#fff; position:sticky; top:0; z-index:50; box-shadow:0 2px 8px rgba(0,0,0,.18);}
+  .topbar-inner{max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:22px; padding:12px 20px; flex-wrap:wrap;}
+  .logo{display:flex; align-items:center; gap:10px; color:#fff; font-weight:800; font-size:22px; letter-spacing:.2px;}
+  .logo .mark{width:38px;height:38px;border-radius:10px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:21px;}
+  .logo small{display:block; font-size:11px; font-weight:500; color:var(--onbrand-soft); letter-spacing:.4px;}
+  nav.mainnav{display:flex; gap:4px; margin-left:auto; flex-wrap:wrap;}
+  nav.mainnav a{color:#e6f2ea; padding:8px 13px; border-radius:8px; font-size:14.5px; font-weight:600;}
+  nav.mainnav a:hover{background:rgba(255,255,255,.14);}
+  nav.mainnav a.admin-link{background:var(--amber); color:#231a02;}
+  .cart-pill{background:#fff; color:var(--brand-dark); border:none; border-radius:999px; padding:8px 15px; font-weight:700; font-size:14px; display:flex; gap:7px; align-items:center;}
+  .cart-pill .count{background:var(--amber); color:#231a02; border-radius:999px; min-width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; padding:0 5px;}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1180px; margin:0 auto; padding:26px 20px 60px;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  h1.page{font-size:29px; margin-bottom:6px;}
+  h2.sec{font-size:20px; margin:26px 0 12px;}
+  .sub{color:var(--muted); margin-bottom:18px; font-size:15px;}
+  .crumbs{font-size:13px; color:var(--muted); margin-bottom:14px;}
+  .crumbs a{color:var(--muted); text-decoration:underline;}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:10px; padding:12px 20px; font-size:15px; font-weight:700; transition:.15s;}
+  .btn-primary{background:var(--brand); color:#fff;}
+  .btn-primary:hover{background:var(--brand-dark);}
+  .btn-amber{background:var(--amber); color:#231a02;}
+  .btn-amber:hover{background:var(--amber-dark); color:#fff;}
+  .btn-ghost{background:#fff; color:var(--brand-dark); border:1.5px solid var(--brand);}
+  .btn-ghost:hover{background:var(--brand-light);}
+  .btn-light{background:#eef2f0; color:var(--ink); border:1px solid var(--line);}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-block{width:100%;}
+  .btn-sm{padding:8px 14px; font-size:13.5px; border-radius:8px;}
+
+  /* ---------- Hero & catalog ---------- */
+  .hero{background:linear-gradient(120deg,var(--brand-dark),var(--brand) 60%,var(--brand-2)); color:#fff; border-radius:18px; padding:34px 36px; margin-bottom:28px; box-shadow:var(--shadow);}
+  .hero h1{font-size:32px; margin-bottom:8px;}
+  .hero p{max-width:640px; color:#dff0e5; font-size:16px;}
+  .hero .steps{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;}
+  .hero .step{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:7px 14px; font-size:13.5px; font-weight:600;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  @media(max-width:900px){.grid3{grid-template-columns:1fr;}}
+  .boxcard{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; border:1px solid #e8eeea;}
+  .boxcard .art{height:130px; display:flex; align-items:flex-end; padding:14px 16px; color:#fff; position:relative;}
+  .art-family{background:linear-gradient(130deg,#2b8a57,#177245);}
+  .art-treat{background:linear-gradient(130deg,#b3541e,#e07b39);}
+  .art-pantry{background:linear-gradient(130deg,#5b4a8a,#7d68b0);}
+  .art-veggie{background:linear-gradient(130deg,#388e3c,#66bb6a);}
+  .vegbar{display:flex; align-items:center; gap:16px; background:#fff; border:1.5px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px 18px; margin-bottom:20px; flex-wrap:wrap;}
+  .vegbar .vt{flex:1; min-width:230px;}
+  .vegbar .vt b{font-size:15.5px;}
+  .vegbar .vt span{display:block; color:var(--muted); font-size:13.5px; margin-top:2px;}
+  .switch{position:relative; display:inline-block; width:58px; height:32px; flex:none;}
+  .switch input{opacity:0; width:0; height:0;}
+  .switch .track{position:absolute; inset:0; background:#c3ced4; border-radius:999px; transition:.2s; cursor:pointer;}
+  .switch .knob{position:absolute; left:4px; top:4px; width:24px; height:24px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 4px rgba(0,0,0,.25);}
+  .switch input:checked + .track{background:#2e9e5b;}
+  .switch input:checked + .track .knob{transform:translateX(26px);}
+  .veg-badge{display:inline-block; background:#e7f4ec; color:#0f5132; border:1px solid #bfe3cf; font-size:12px; font-weight:800; border-radius:999px; padding:3px 9px; vertical-align:middle;}
+  .boxcard .art .emoji{font-size:52px; position:absolute; right:14px; top:16px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));}
+  .boxcard .art h3{font-size:21px; text-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .save-badge{position:absolute; left:16px; top:14px; background:var(--amber); color:#231a02; font-weight:800; font-size:13px; padding:5px 10px; border-radius:999px;}
+  .boxcard .body{padding:16px; display:flex; flex-direction:column; gap:9px; flex:1;}
+  .boxcard .desc{color:var(--muted); font-size:14px; flex:1;}
+  .price-row{display:flex; align-items:baseline; gap:10px;}
+  .price-now{font-size:26px; font-weight:800; color:var(--brand-dark);}
+  .price-was{color:var(--muted); font-size:14px;}
+  .price-was s{color:var(--red);}
+  .meta-line{font-size:13px; color:var(--muted);}
+  .card-actions{display:flex; gap:9px;}
+  .card-actions .btn{flex:1;}
+
+  /* ---------- Detail ---------- */
+  .detail-wrap{display:grid; grid-template-columns:1.5fr 1fr; gap:22px; align-items:start;}
+  @media(max-width:900px){.detail-wrap{grid-template-columns:1fr;}}
+  .panel{background:var(--card); border:1px solid #e8eeea; border-radius:var(--radius); box-shadow:var(--shadow); padding:22px;}
+  .contents-table{width:100%; border-collapse:collapse; font-size:14.5px;}
+  .contents-table td{padding:8px 6px; border-bottom:1px solid var(--line);}
+  .contents-table td.qty{text-align:right; color:var(--muted); white-space:nowrap;}
+  .qty-ctrl{display:inline-flex; align-items:center; gap:0; border:1.5px solid var(--line); border-radius:9px; overflow:hidden;}
+  .qty-ctrl button{width:34px; height:36px; border:none; background:#f0f3f1; font-size:17px; font-weight:700;}
+  .qty-ctrl span{min-width:38px; text-align:center; font-weight:700;}
+
+  /* ---------- Store / slots ---------- */
+  .store-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  @media(max-width:900px){.store-grid{grid-template-columns:1fr;}}
+  .store-card{background:#fff; border:2px solid var(--line); border-radius:var(--radius); padding:17px; cursor:pointer; transition:.15s;}
+  .store-card:hover{border-color:var(--brand-mid);}
+  .store-card.selected{border-color:var(--brand); background:var(--brand-light); box-shadow:var(--shadow);}
+  .store-card h3{font-size:16.5px; margin-bottom:4px;}
+  .store-card p{font-size:13.5px; color:var(--muted);}
+  .store-card .tag{display:inline-block; margin-top:9px; font-size:12px; font-weight:700; background:#eef2f0; border-radius:999px; padding:3px 9px;}
+  .date-row{display:flex; gap:9px; flex-wrap:wrap;}
+  .date-chip{border:2px solid var(--line); background:#fff; border-radius:11px; padding:9px 14px; font-weight:600; font-size:14px; text-align:center; min-width:86px;}
+  .date-chip small{display:block; color:var(--muted); font-weight:500; font-size:12px;}
+  .date-chip.selected{border-color:var(--brand); background:var(--brand-light);}
+  .slot-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
+  @media(max-width:900px){.slot-grid{grid-template-columns:repeat(2,1fr);}}
+  .slot{border:2px solid var(--line); background:#fff; border-radius:11px; padding:11px 8px; text-align:center; font-weight:700; font-size:14.5px;}
+  .slot small{display:block; font-weight:500; color:var(--muted); font-size:12px;}
+  .slot.selected{border-color:var(--brand); background:var(--brand-light); color:var(--brand-dark);}
+  .slot.full{opacity:.45; cursor:not-allowed; background:#f3f3f3; text-decoration:line-through;}
+  .slot.full small{text-decoration:none; color:var(--red); font-weight:700;}
+
+  /* ---------- Cart / checkout ---------- */
+  .two-col{display:grid; grid-template-columns:1.6fr 1fr; gap:22px; align-items:start;}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+  table.lines{width:100%; border-collapse:collapse; font-size:14.5px;}
+  table.lines th{text-align:left; color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:.4px; padding:6px; border-bottom:2px solid var(--line);}
+  table.lines td{padding:12px 6px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  .summary-row{display:flex; justify-content:space-between; padding:7px 0; font-size:15px;}
+  .summary-row.total{border-top:2px solid var(--line); margin-top:8px; padding-top:12px; font-size:18px; font-weight:800;}
+  .summary-row .save{color:var(--brand); font-weight:700;}
+  .pickup-summary{background:var(--brand-light); border:1px dashed var(--brand); border-radius:11px; padding:13px 15px; font-size:14.5px; margin-top:14px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:13.5px; font-weight:700; margin-bottom:5px;}
+  .field input,.field select{width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:9px; font-size:15px; background:#fff;}
+  .field input:focus{outline:2px solid var(--brand); border-color:var(--brand);}
+  .field .hint{font-size:12.5px; color:var(--muted); margin-top:4px;}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .seg{display:flex; background:#eef2f0; border-radius:11px; padding:4px; gap:4px; margin-bottom:18px;}
+  .seg button{flex:1; border:none; background:transparent; padding:10px; border-radius:8px; font-weight:700; font-size:14.5px; color:var(--muted);}
+  .seg button.on{background:#fff; color:var(--brand-dark); box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  .stripe-note{display:flex; gap:9px; align-items:center; background:#f4f6fb; border:1px solid #dbe4f5; border-radius:10px; padding:11px 13px; font-size:13.5px; color:#33475e; margin:14px 0;}
+  .empty-note{text-align:center; padding:34px 10px; color:var(--muted);}
+
+  /* ---------- Confirmation ---------- */
+  .confirm-hero{background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid #e8eeea; padding:30px; text-align:center;}
+  .confirm-hero .check{width:66px; height:66px; border-radius:50%; background:var(--brand-light); color:var(--brand); font-size:34px; display:flex; align-items:center; justify-content:center; margin:0 auto 14px;}
+  .confirm-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:20px 0; text-align:left;}
+  @media(max-width:900px){.confirm-grid{grid-template-columns:1fr;}}
+  .confirm-cell{background:#f7faf8; border:1px solid var(--line); border-radius:11px; padding:14px;}
+  .confirm-cell small{display:block; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; font-weight:700; margin-bottom:4px;}
+  .confirm-cell b{font-size:16px;}
+
+  /* ---------- Status badges ---------- */
+  .badge{display:inline-block; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:800; letter-spacing:.2px;}
+  .badge-pending{background:#fdf0d8; color:#8a5a00;}
+  .badge-packed{background:var(--blue-bg); color:var(--blue);}
+  .badge-picked{background:var(--brand-light); color:var(--brand-dark);}
+
+  /* ---------- Admin ---------- */
+  .admin-bar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;}
+  .admin-bar .who{margin-left:auto; font-size:14px; color:var(--muted);}
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px;}
+  @media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:#fff; border:1px solid #e8eeea; border-radius:var(--radius); box-shadow:var(--shadow); padding:17px;}
+  .stat small{color:var(--muted); font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.5px;}
+  .stat .num{font-size:29px; font-weight:800; margin-top:4px;}
+  table.admin{width:100%; border-collapse:collapse; font-size:14.5px; background:#fff;}
+  table.admin th{text-align:left; background:#f2f6f3; padding:11px 12px; font-size:12.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); border-bottom:2px solid var(--line);}
+  table.admin td{padding:12px; border-bottom:1px solid var(--line);}
+  table.admin tr.clickable{cursor:pointer;}
+  table.admin tr.clickable:hover{background:#f7faf8;}
+  .table-wrap{background:#fff; border:1px solid #e8eeea; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;}
+  table.admin input.cap{width:78px; padding:7px 9px; border:1.5px solid var(--line); border-radius:8px; font-size:14.5px; text-align:center;}
+  .low{color:var(--red); font-weight:700;}
+  .login-wrap{max-width:430px; margin:36px auto;}
+  .status-flow{display:flex; align-items:center; gap:0; margin:16px 0; flex-wrap:wrap;}
+  .status-step{padding:9px 16px; border-radius:999px; background:#eef2f0; color:var(--muted); font-weight:700; font-size:14px; border:2px solid transparent;}
+  .status-step.done{background:var(--brand-light); color:var(--brand-dark); border-color:var(--brand);}
+  .status-arrow{margin:0 8px; color:var(--muted);}
+
+  /* ---------- Toast / footer ---------- */
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:var(--ink); color:#fff; padding:13px 22px; border-radius:11px; font-size:14.5px; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,.3); transition:.25s; z-index:99; opacity:0; max-width:90vw; text-align:center;}
+  #toast.show{transform:translateX(-50%) translateY(0); opacity:1;}
+  footer.site{border-top:1px solid var(--line); margin-top:10px; padding:22px 20px 30px; text-align:center; color:var(--muted); font-size:13px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="#home"><span class="mark">🧺</span><span>BellySaver<small>FOOD OUTLET · CURATED GROCERY BOXES</small></span></a>
+    <nav class="mainnav">
+      <a href="#home">Boxes</a>
+      <a href="#store">Stores &amp; Pickup</a>
+      <a href="#cart">Cart</a>
+      <a href="#admin-login" class="admin-link">Store Admin</a>
+    </nav>
+    <button class="cart-pill" onclick="go('cart')">🛒 Cart <span class="count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ SCREEN: HOME / CATALOG ============ -->
+  <section class="screen" id="scr-home">
+    <div class="hero">
+      <h1>This week's curated grocery boxes are here</h1>
+      <p>Every Monday our buyers pack four fixed-price boxes with surplus and short-dated stock from our suppliers. You see the estimated retail value up front — and exactly how much you save. Order online, pick up in store.</p>
+      <div class="steps">
+        <span class="step">1 · Pick a box</span>
+        <span class="step">2 · Choose store &amp; pickup time</span>
+        <span class="step">3 · Pay securely with Stripe</span>
+        <span class="step">4 · Collect in store</span>
+      </div>
+    </div>
+    <h2 class="sec" style="margin-top:0;" id="catalogHeading">This week's boxes <span style="color:var(--muted); font-size:14px; font-weight:500;">(Nov 23 – Nov 29)</span></h2>
+    <div class="vegbar">
+      <div class="vt"><b>🥦 Vegetarian mode</b><span>Show vegetarian boxes only — while it is on, the whole site switches to the green vegetarian theme.</span></div>
+      <label class="switch"><input type="checkbox" id="vegToggle" onchange="setVeg(this.checked)"><span class="track"><span class="knob"></span></span></label>
+    </div>
+    <div class="grid3" id="catalogGrid"></div>
+    <p class="sub" style="margin-top:20px;">Boxes are packed in limited weekly quantities per store. When a store's weekly cap for a box is reached, that box shows as sold out for that location. No home delivery — click-and-collect only.</p>
+  </section>
+
+  <!-- ============ SCREEN: BOX DETAIL ============ -->
+  <section class="screen" id="scr-box">
+    <div class="crumbs"><a href="#home">Boxes</a> › <span id="crumbBoxName">Box</span></div>
+    <div class="detail-wrap">
+      <div class="panel">
+        <h1 class="page" id="detailName">Box</h1>
+        <div id="detailVeg" style="margin-bottom:8px;"></div>
+        <p class="sub" id="detailDesc"></p>
+        <h2 class="sec">What's inside</h2>
+        <table class="contents-table" id="detailContents"></table>
+        <p class="hint" style="font-size:12.5px; color:var(--muted); margin-top:12px;">Contents may vary slightly by store based on available surplus stock; the total retail value is guaranteed to stay at or above the estimate shown.</p>
+      </div>
+      <div class="panel">
+        <div class="price-row"><span class="price-now" id="detailPrice"></span><span class="price-was">Est. retail <s id="detailRetail"></s></span></div>
+        <p class="meta-line" id="detailSave" style="color:var(--brand); font-weight:700; margin:6px 0 16px;"></p>
+        <div class="field">
+          <label>Quantity</label>
+          <span class="qty-ctrl"><button onclick="detailQtyChange(-1)">−</button><span id="detailQty">1</span><button onclick="detailQtyChange(1)">+</button></span>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="addDetailToCart()">Add to Cart</button>
+        <button class="btn btn-light btn-block" style="margin-top:9px;" onclick="go('store')">Choose Pickup Store &amp; Time →</button>
+        <div class="pickup-summary">📍 Pickup only — select a store and a time slot before checkout. Boxes are held for 2 hours past your slot.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: STORE + PICKUP ============ -->
+  <section class="screen" id="scr-store">
+    <h1 class="page">Choose your pickup store &amp; time</h1>
+    <p class="sub">Your box is reserved at one store for one time slot. Slot capacity is limited so the pickup counter never gets crowded — full slots are greyed out.</p>
+    <h2 class="sec">1 · Pickup store</h2>
+    <div class="store-grid" id="storeGrid"></div>
+    <h2 class="sec">2 · Pickup date</h2>
+    <div class="date-row" id="dateRow"></div>
+    <h2 class="sec">3 · Pickup time slot</h2>
+    <div class="slot-grid" id="slotGrid"></div>
+    <div style="display:flex; gap:10px; margin-top:26px; flex-wrap:wrap;">
+      <button class="btn btn-light" onclick="go('home')">← Back to Boxes</button>
+      <button class="btn btn-primary" id="storeContinueBtn" onclick="go('cart')">Continue to Cart →</button>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: CART ============ -->
+  <section class="screen" id="scr-cart">
+    <h1 class="page">Your cart</h1>
+    <p class="sub">Review your boxes and pickup details before checkout.</p>
+    <div class="two-col">
+      <div class="panel">
+        <div id="cartBody"></div>
+      </div>
+      <div class="panel">
+        <h2 class="sec" style="margin-top:0;">Order summary</h2>
+        <div id="cartSummary"></div>
+        <div class="pickup-summary" id="cartPickup"></div>
+        <button class="btn btn-amber btn-block" style="margin-top:16px;" onclick="go('checkout')">Proceed to Checkout →</button>
+        <button class="btn btn-light btn-block" style="margin-top:9px;" onclick="go('store')">Change Store / Time</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: CHECKOUT ============ -->
+  <section class="screen" id="scr-checkout">
+    <h1 class="page">Checkout</h1>
+    <p class="sub">Pay securely by card. You can check out as a guest — an account is optional and only saves your details for next time.</p>
+    <div class="two-col">
+      <div class="panel">
+        <div class="seg">
+          <button id="segGuest" class="on" onclick="setCheckoutMode('guest')">Guest Checkout</button>
+          <button id="segMember" onclick="setCheckoutMode('member')">Member Sign-In</button>
+        </div>
+        <div id="memberNote" style="display:none;" class="stripe-note">👤 Signed in as <b>sarah.t@example.com</b> — contact details filled from your account. (Demo sign-in)</div>
+        <form id="checkoutForm" onsubmit="return placeOrder(event)">
+          <div class="field-row">
+            <div class="field"><label for="coName">Full name</label><input id="coName" required value="Sarah Thompson" autocomplete="name"></div>
+            <div class="field"><label for="coPhone">Phone (for pickup SMS)</label><input id="coPhone" required value="416-555-0134"></div>
+          </div>
+          <div class="field"><label for="coEmail">Email (receipt &amp; pickup code)</label><input id="coEmail" type="email" required value="sarah.t@example.com"></div>
+          <h2 class="sec">Payment</h2>
+          <div class="field"><label for="coCard">Card number</label><input id="coCard" inputmode="numeric" value="4242 4242 4242 4242" maxlength="23">
+            <div class="hint">Demo checkout powered by Stripe — use the test card shown; no real payment is taken.</div></div>
+          <div class="field-row">
+            <div class="field"><label for="coExp">Expiry (MM / YY)</label><input id="coExp" value="12 / 28" maxlength="9"></div>
+            <div class="field"><label for="coCvc">CVC</label><input id="coCvc" value="123" maxlength="4"></div>
+          </div>
+          <div class="stripe-note">🔒 Payments are processed by <b>Stripe</b>. BellySaver never sees or stores your full card number.</div>
+          <button class="btn btn-primary btn-block" type="submit" id="payBtn">Pay Now</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2 class="sec" style="margin-top:0;">Your order</h2>
+        <div id="checkoutSummary"></div>
+        <div class="pickup-summary" id="checkoutPickup"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: CONFIRMATION ============ -->
+  <section class="screen" id="scr-confirm">
+    <div class="confirm-hero">
+      <div class="check">✓</div>
+      <h1 class="page">Order confirmed — thank you!</h1>
+      <p class="sub" style="margin-bottom:0;">Your payment was accepted and your box is being prepared. Show your order number at the pickup counter.</p>
+      <div class="confirm-grid" id="confirmGrid"></div>
+      <div style="max-width:520px; margin:0 auto; text-align:left;" id="confirmItems"></div>
+      <div style="margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="go('home')">Continue Shopping</button>
+        <button class="btn btn-ghost" onclick="go('admin-login')">View in Store Admin →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: ADMIN LOGIN ============ -->
+  <section class="screen" id="scr-admin-login">
+    <div class="login-wrap">
+      <div class="panel">
+        <h1 class="page" style="font-size:24px;">Store Admin</h1>
+        <p class="sub">Sign in with your staff account to manage today's pickups.</p>
+        <form onsubmit="return adminLogin(event)">
+          <div class="field"><label for="adEmail">Staff email</label><input id="adEmail" type="email" value="clerk@bellysaver.ca" required></div>
+          <div class="field"><label for="adPass">Password</label><input id="adPass" type="password" value="demo1234" required></div>
+          <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+          <p class="hint" style="font-size:12.5px; color:var(--muted); margin-top:10px;">Demo build — any credentials sign in as Mark D. (Store Clerk, Downtown).</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: ADMIN DASHBOARD ============ -->
+  <section class="screen" id="scr-admin">
+    <div class="admin-bar">
+      <h1 class="page" style="margin:0;">Pickup Dashboard</h1>
+      <span class="who">Signed in as <b>Mark D.</b> · Store Clerk · Downtown Toronto</span>
+    </div>
+    <div class="stat-grid" id="statGrid"></div>
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="go('admin')">📋 Today's Orders</button>
+      <button class="btn btn-light btn-sm" onclick="go('caps')">📦 Weekly Inventory Caps</button>
+      <button class="btn btn-light btn-sm" onclick="go('home')">← Back to Storefront</button>
+    </div>
+    <h2 class="sec">Today's orders <span style="color:var(--muted); font-size:13.5px; font-weight:500;">— click an order to manage its status</span></h2>
+    <div class="table-wrap"><table class="admin" id="adminTable"></table></div>
+  </section>
+
+  <!-- ============ SCREEN: ADMIN ORDER DETAIL ============ -->
+  <section class="screen" id="scr-aorder">
+    <div class="crumbs"><a href="#admin">Pickup Dashboard</a> › <span id="aorderCrumb">Order</span></div>
+    <div class="two-col">
+      <div class="panel" id="aorderMain"></div>
+      <div class="panel">
+        <h2 class="sec" style="margin-top:0;">Update status</h2>
+        <p class="sub" style="font-size:14px;">Orders move <b>Pending → Packed → Picked Up</b>. The customer is notified by SMS at each step.</p>
+        <div id="aorderActions"></div>
+        <button class="btn btn-light btn-block" style="margin-top:14px;" onclick="go('admin')">← All Orders</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: ADMIN INVENTORY CAPS ============ -->
+  <section class="screen" id="scr-caps">
+    <div class="admin-bar">
+      <h1 class="page" style="margin:0;">Weekly Inventory Caps</h1>
+      <span class="who">Week of Nov 23 – Nov 29 · caps are set per box type, per store</span>
+    </div>
+    <p class="sub">Caps stop a box from being oversold: once a store's weekly cap is reached, the box can no longer be ordered for pickup at that store. Edit a cap and save — changes apply to the storefront immediately.</p>
+    <div class="table-wrap"><table class="admin" id="capsTable"></table></div>
+    <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="saveCaps()">Save Caps</button>
+      <button class="btn btn-light" onclick="go('admin')">← Back to Dashboard</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  BellySaver Food Outlet — Curated Grocery Box &amp; Click-and-Collect Platform · Team T02 “BellySaver Team” · COMP3059 Sprint 4 Interactive Prototype (demo data only, no real orders or payments)
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* ==================== DATA ==================== */
+var BOXES = [
+  { id:'family', name:'Family Value Box', emoji:'🍗', art:'art-family',
+    price:49.99, retail:78.40, tagline:'A full week of family dinners',
+    desc:'Our best-selling box: proteins, dairy, grains and fresh produce for a family of four — roughly a week of dinners plus breakfast staples.',
+    contents:[['Whole Chicken','1 × 1.2 kg'],['Ground Beef','500 g'],['Eggs','12 pack'],['Milk','2 L'],['Cheddar Cheese','400 g'],['Pasta','900 g'],['Long-Grain Rice','2 kg'],['Tomato Pasta Sauce','680 ml'],['Frozen Mixed Vegetables','1 kg'],['Apples','6'],['Bananas','1 bunch'],['Sandwich Bread','1 loaf'],['Butter','250 g'],['Greek Yogurt','750 g']] },
+  { id:'treat', name:'Treat Box', emoji:'🍫', art:'art-treat',
+    price:29.99, retail:44.60, tagline:'Snacks & sweets for the week',
+    desc:'Chocolate, cookies, crisps and drinks at outlet prices — the movie-night and lunchbox box, restocked every Monday while quantities last.',
+    contents:[['Milk Chocolate Bars','4 × 100 g'],['Choc-Chip Cookies','600 g'],['Kettle Chips','3 × 220 g'],['Gummy Candies','400 g'],['Microwave Popcorn','6 bags'],['Cola','6 × 355 ml'],['Chocolate Wafer Sticks','300 g'],['Salted Peanuts','500 g'],['Fruit Juice Boxes','8 × 200 ml']] },
+  { id:'pantry', name:'Pantry Box', emoji:'🥫', art:'art-pantry', veg:true,
+    price:39.99, retail:59.90, tagline:'Stock the shelves, skip the markup',
+    desc:'Long-life staples — oils, grains, canned goods and baking basics — at well below supermarket shelf prices. The set-and-forget stock-up box.',
+    contents:[['Extra-Virgin Olive Oil','750 ml'],['All-Purpose Flour','2.5 kg'],['Canned Tomatoes','4 × 796 ml'],['Black Beans','4 × 540 ml'],['Red Lentils','900 g'],['Basmati Rice','2 kg'],['Granulated Sugar','2 kg'],['Vegetable Stock Cubes','24 pack'],['Peanut Butter','1 kg'],['Rolled Oats','1 kg'],['Mixed Spice Set','6 jars']] },
+  { id:'veggie', name:'Veggie Garden Box', emoji:'🥦', art:'art-veggie', veg:true,
+    price:44.99, retail:66.50, tagline:'Meat-free favourites for the week',
+    desc:'A fully vegetarian box: plant proteins, fresh produce, grains and dairy favourites — no meat and no fish, packed fresh every Monday.',
+    contents:[['Extra-Firm Tofu','2 × 350 g'],['Chickpeas','4 × 540 ml'],['Quinoa','900 g'],['Halloumi Cheese','350 g'],['Fresh Spinach','300 g'],['Bell Peppers','4'],['Zucchini','3'],['Cherry Tomatoes','680 g'],['Sweet Potatoes','1.5 kg'],['Avocados','4'],['Hummus','2 × 227 g'],['Whole-Grain Wraps','12 pack'],['Greek Yogurt','750 g']] }
+];
+var STORES = [
+  { id:'downtown', name:'Downtown Toronto', addr:'120 Queen St E, Toronto, ON', hours:'Open today 8:00 – 21:00', tag:'Your admin store' },
+  { id:'northyork', name:'North York', addr:'45 Fairview Mall Dr, North York, ON', hours:'Open today 9:00 – 21:00', tag:'Free parking' },
+  { id:'scarborough', name:'Scarborough', addr:'2100 Kennedy Rd, Scarborough, ON', hours:'Open today 8:00 – 22:00', tag:'Open latest' }
+];
+var SLOT_TIMES = ['9:00 – 11:00','11:00 – 13:00','13:00 – 15:00','15:00 – 17:00','17:00 – 19:00'];
+
+var state = {
+  cart:{},               /* boxId -> qty */
+  veg:false,             /* vegetarian mode: filter catalog + green theme */
+  store:null, dateIdx:null, slotIdx:null,
+  detailBox:'family', detailQty:1,
+  lastOrder:null, currentAdminOrder:null,
+  orders:[
+    { no:'BS-1041', customer:'Mark Chen', email:'mark.c@example.com', items:{pantry:1}, store:'downtown', date:'Today', slot:'9:00 – 11:00', total:45.19, status:'Picked Up' },
+    { no:'BS-1042', customer:'Sarah Thompson', email:'sarah.t@example.com', items:{family:1}, store:'downtown', date:'Today', slot:'11:00 – 13:00', total:56.49, status:'Pending' },
+    { no:'BS-1043', customer:'Alex Rivera', email:'alex.r@example.com', items:{treat:2}, store:'northyork', date:'Today', slot:'13:00 – 15:00', total:67.78, status:'Packed' },
+    { no:'BS-1044', customer:'Priya Nair', email:'priya.n@example.com', items:{pantry:1, treat:1}, store:'downtown', date:'Today', slot:'15:00 – 17:00', total:79.08, status:'Pending' },
+    { no:'BS-1045', customer:'Jordan Lee', email:'jordan.l@example.com', items:{family:1, treat:1}, store:'scarborough', date:'Today', slot:'17:00 – 19:00', total:90.38, status:'Packed' }
+  ],
+  caps:[
+    { box:'family', store:'downtown', cap:60, sold:47 }, { box:'family', store:'northyork', cap:45, sold:31 }, { box:'family', store:'scarborough', cap:40, sold:38 },
+    { box:'treat', store:'downtown', cap:80, sold:52 }, { box:'treat', store:'northyork', cap:60, sold:44 }, { box:'treat', store:'scarborough', cap:55, sold:20 },
+    { box:'pantry', store:'downtown', cap:50, sold:29 }, { box:'pantry', store:'northyork', cap:40, sold:12 }, { box:'pantry', store:'scarborough', cap:35, sold:9 },
+    { box:'veggie', store:'downtown', cap:40, sold:18 }, { box:'veggie', store:'northyork', cap:30, sold:11 }, { box:'veggie', store:'scarborough', cap:30, sold:22 }
+  ],
+  orderSeq:1046
+};
+
+/* ==================== HELPERS ==================== */
+function $(id){ return document.getElementById(id); }
+function money(n){ return '$' + n.toFixed(2); }
+function boxById(id){ for(var i=0;i<BOXES.length;i++) if(BOXES[i].id===id) return BOXES[i]; return null; }
+function storeById(id){ for(var i=0;i<STORES.length;i++) if(STORES[i].id===id) return STORES[i]; return null; }
+function savePct(b){ return Math.round((b.retail-b.price)/b.retail*100); }
+function cartCount(){ var n=0; for(var k in state.cart) n+=state.cart[k]; return n; }
+function cartSubtotal(){ var s=0; for(var k in state.cart) s+=boxById(k).price*state.cart[k]; return s; }
+function cartRetail(){ var s=0; for(var k in state.cart) s+=boxById(k).retail*state.cart[k]; return s; }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.className='show'; setTimeout(function(){ t.className=''; },2600); }
+function pickupDates(){ var out=[], d=new Date(); for(var i=0;i<5;i++){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i); out.push(x); } return out; }
+function fmtDate(x){ return x.toLocaleDateString('en-CA',{weekday:'short', month:'short', day:'numeric'}); }
+function slotFull(di,si){ return ((di*7+si*3+2)%5===0); } /* deterministic demo capacity */
+function pickupText(){
+  if(!state.store || state.dateIdx===null || state.slotIdx===null) return null;
+  return storeById(state.store).name + ' · ' + fmtDate(pickupDates()[state.dateIdx]) + ' · ' + SLOT_TIMES[state.slotIdx];
+}
+
+/* ==================== ROUTER ==================== */
+var SCREENS = ['home','box','store','cart','checkout','confirm','admin-login','admin','aorder','caps'];
+function go(name){ if(location.hash === '#'+name){ show(name); } else { location.hash = name; } }
+function show(name){
+  if(SCREENS.indexOf(name)<0) name='home';
+  applyTheme();
+  for(var i=0;i<SCREENS.length;i++){ $('scr-'+SCREENS[i]).classList.toggle('active', SCREENS[i]===name); }
+  window.scrollTo(0,0);
+  if(name==='home') renderCatalog();
+  if(name==='box') renderBoxDetail();
+  if(name==='store') renderStore();
+  if(name==='cart') renderCart();
+  if(name==='checkout') renderCheckout();
+  if(name==='confirm') renderConfirm();
+  if(name==='admin') renderAdmin();
+  if(name==='aorder') renderAdminOrder();
+  if(name==='caps') renderCaps();
+  updateCartPill();
+}
+window.addEventListener('hashchange', function(){ show(location.hash.replace('#','')||'home'); });
+function updateCartPill(){ $('cartCount').textContent = cartCount(); }
+
+/* ==================== CATALOG ==================== */
+function applyTheme(){ document.body.classList.toggle('veg', !!state.veg); }
+function setVeg(v){
+  state.veg = !!v;
+  applyTheme();
+  renderCatalog();
+  toast(state.veg ? 'Vegetarian mode on — vegetarian boxes only, green theme' : 'Vegetarian mode off — all boxes, blue theme');
+}
+function renderCatalog(){
+  var list = BOXES.filter(function(b){ return !state.veg || b.veg; });
+  if($('vegToggle')) $('vegToggle').checked = !!state.veg;
+  if($('catalogHeading')) $('catalogHeading').innerHTML = (state.veg ? 'Vegetarian boxes' : 'This week\'s boxes') + ' <span style="color:var(--muted); font-size:14px; font-weight:500;">(Nov 23 – Nov 29)</span>';
+  var h='';
+  list.forEach(function(b){
+    h += '<div class="boxcard"><div class="art '+b.art+'"><span class="save-badge">SAVE '+savePct(b)+'%</span><span class="emoji">'+b.emoji+'</span><h3>'+b.name+'</h3></div>'
+      + '<div class="body"><p class="desc"><b>'+b.tagline+'.</b> '+b.desc+'</p>'
+      + '<div class="price-row"><span class="price-now">'+money(b.price)+'</span><span class="price-was">Est. retail <s>'+money(b.retail)+'</s></span></div>'
+      + '<p class="meta-line">'+b.contents.length+' items · You save '+money(b.retail-b.price)+' vs. retail'+(b.veg?' &nbsp;<span class="veg-badge">🥦 Vegetarian</span>':'')+'</p>'
+      + '<div class="card-actions"><button class="btn btn-ghost" onclick="openBox(\''+b.id+'\')">View Contents</button>'
+      + '<button class="btn btn-primary" onclick="quickAdd(\''+b.id+'\')">Add to Cart</button></div></div></div>';
+  });
+  $('catalogGrid').innerHTML = h;
+}
+function openBox(id){ state.detailBox=id; state.detailQty=1; go('box'); }
+function quickAdd(id){ state.cart[id]=(state.cart[id]||0)+1; updateCartPill(); toast(boxById(id).name+' added to cart'); }
+
+/* ==================== BOX DETAIL ==================== */
+function renderBoxDetail(){
+  var b = boxById(state.detailBox);
+  $('crumbBoxName').textContent = b.name;
+  $('detailName').textContent = b.name;
+  $('detailDesc').textContent = b.desc;
+  $('detailVeg').innerHTML = b.veg ? '<span class="veg-badge">🥦 Vegetarian box — no meat, no fish</span>' : '';
+  var h='';
+  b.contents.forEach(function(c){ h += '<tr><td>'+c[0]+'</td><td class="qty">'+c[1]+'</td></tr>'; });
+  $('detailContents').innerHTML = h;
+  $('detailPrice').textContent = money(b.price);
+  $('detailRetail').textContent = money(b.retail);
+  $('detailSave').textContent = 'You save '+money(b.retail-b.price)+' ('+savePct(b)+'% below estimated retail)';
+  $('detailQty').textContent = state.detailQty;
+}
+function detailQtyChange(d){ state.detailQty = Math.max(1, Math.min(9, state.detailQty+d)); $('detailQty').textContent = state.detailQty; }
+function addDetailToCart(){ state.cart[state.detailBox]=(state.cart[state.detailBox]||0)+state.detailQty; updateCartPill(); toast(state.detailQty+' × '+boxById(state.detailBox).name+' added to cart'); go('cart'); }
+
+/* ==================== STORE & SLOTS ==================== */
+function renderStore(){
+  var h='';
+  STORES.forEach(function(s){
+    h += '<div class="store-card'+(state.store===s.id?' selected':'')+'" onclick="pickStore(\''+s.id+'\')"><h3>📍 '+s.name+'</h3><p>'+s.addr+'</p><p>'+s.hours+'</p><span class="tag">'+s.tag+'</span></div>';
+  });
+  $('storeGrid').innerHTML = h;
+  var dates = pickupDates(), dh='';
+  dates.forEach(function(d,i){
+    dh += '<button class="date-chip'+(state.dateIdx===i?' selected':'')+'" onclick="pickDate('+i+')">'+(i===0?'Today':d.toLocaleDateString('en-CA',{weekday:'short'}))+'<small>'+d.toLocaleDateString('en-CA',{month:'short', day:'numeric'})+'</small></button>';
+  });
+  $('dateRow').innerHTML = dh;
+  var sh='';
+  SLOT_TIMES.forEach(function(t,i){
+    var full = state.dateIdx!==null && slotFull(state.dateIdx,i);
+    sh += '<button class="slot'+(state.slotIdx===i?' selected':'')+(full?' full':'')+'" '+(full?'disabled':'onclick="pickSlot('+i+')"')+'>'+t+'<small>'+(full?'Full — capacity reached':'Pickup window')+'</small></button>';
+  });
+  $('slotGrid').innerHTML = sh;
+  $('storeContinueBtn').textContent = pickupText() ? 'Continue — '+pickupText()+' →' : 'Continue to Cart →';
+}
+function pickStore(id){ state.store=id; renderStore(); }
+function pickDate(i){ state.dateIdx=i; state.slotIdx=null; renderStore(); }
+function pickSlot(i){ state.slotIdx=i; renderStore(); }
+
+/* ==================== CART ==================== */
+function summaryHTML(){
+  var sub=cartSubtotal(), tax=sub*0.13, tot=sub+tax, save=cartRetail()-sub;
+  return '<div class="summary-row"><span>Subtotal</span><span>'+money(sub)+'</span></div>'
+    + '<div class="summary-row"><span>HST (13%)</span><span>'+money(tax)+'</span></div>'
+    + '<div class="summary-row"><span>You save vs. retail</span><span class="save">− '+money(save)+'</span></div>'
+    + '<div class="summary-row total"><span>Total</span><span>'+money(tot)+'</span></div>';
+}
+function pickupSummaryHTML(){
+  var p = pickupText();
+  if(p) return '📍 <b>Pickup:</b> '+p+'<br>Bring your order number and a piece of ID. Boxes are held for 2 hours past your slot.';
+  return '⚠️ <b>No pickup selected yet.</b> Choose a store and time slot before checkout — <a href="#store">select now</a>.';
+}
+function renderCart(){
+  var body=$('cartBody');
+  if(cartCount()===0){
+    body.innerHTML = '<div class="empty-note">🛒 Your cart is empty.<br><br><button class="btn btn-primary" onclick="go(\'home\')">Browse This Week\'s Boxes</button></div>';
+  } else {
+    var h='<table class="lines"><tr><th>Box</th><th>Qty</th><th style="text-align:right;">Price</th><th></th></tr>';
+    for(var k in state.cart){
+      var b=boxById(k);
+      h += '<tr><td><b>'+b.name+'</b><br><span style="color:var(--muted); font-size:13px;">Est. retail '+money(b.retail)+' · save '+savePct(b)+'%</span></td>'
+        + '<td><span class="qty-ctrl"><button onclick="cartQty(\''+k+'\',-1)">−</button><span>'+state.cart[k]+'</span><button onclick="cartQty(\''+k+'\',1)">+</button></span></td>'
+        + '<td style="text-align:right; font-weight:700;">'+money(b.price*state.cart[k])+'</td>'
+        + '<td><button class="btn btn-light btn-sm" onclick="cartRemove(\''+k+'\')">Remove</button></td></tr>';
+    }
+    h += '</table>';
+    body.innerHTML = h;
+  }
+  $('cartSummary').innerHTML = summaryHTML();
+  $('cartPickup').innerHTML = pickupSummaryHTML();
+}
+function cartQty(id,d){ state.cart[id]+=d; if(state.cart[id]<=0) delete state.cart[id]; updateCartPill(); renderCart(); }
+function cartRemove(id){ delete state.cart[id]; updateCartPill(); renderCart(); }
+
+/* ==================== CHECKOUT ==================== */
+function setCheckoutMode(m){
+  $('segGuest').classList.toggle('on', m==='guest');
+  $('segMember').classList.toggle('on', m==='member');
+  $('memberNote').style.display = m==='member' ? 'flex' : 'none';
+}
+function renderCheckout(){
+  $('checkoutSummary').innerHTML = summaryHTML();
+  $('checkoutPickup').innerHTML = pickupSummaryHTML();
+  var tot = cartSubtotal()*1.13;
+  $('payBtn').textContent = cartCount()>0 ? 'Pay '+money(tot)+' with Stripe' : 'Pay Now';
+}
+function placeOrder(ev){
+  ev.preventDefault();
+  if(cartCount()===0){ toast('Your cart is empty — add a box first.'); go('home'); return false; }
+  if(!pickupText()){ toast('Please choose a pickup store and time slot first.'); go('store'); return false; }
+  var items={}; for(var k in state.cart) items[k]=state.cart[k];
+  var order = {
+    no:'BS-'+(state.orderSeq++),
+    customer:$('coName').value || 'Guest Customer',
+    email:$('coEmail').value || '',
+    items:items, store:state.store,
+    date:fmtDate(pickupDates()[state.dateIdx]), slot:SLOT_TIMES[state.slotIdx],
+    total:cartSubtotal()*1.13, status:'Pending'
+  };
+  state.orders.push(order);
+  state.lastOrder = order;
+  state.cart = {};
+  updateCartPill();
+  go('confirm');
+  return false;
+}
+
+/* ==================== CONFIRMATION ==================== */
+function demoOrder(){
+  return { no:'BS-1046', customer:'Sarah Thompson', email:'sarah.t@example.com', items:{family:1, treat:1}, store:'downtown', date:fmtDate(pickupDates()[0]), slot:'11:00 – 13:00', total:90.38, status:'Pending' };
+}
+function itemsListHTML(items){
+  var h='<table class="lines">';
+  for(var k in items){ var b=boxById(k); h += '<tr><td><b>'+b.name+'</b> × '+items[k]+'</td><td style="text-align:right; font-weight:700;">'+money(b.price*items[k])+'</td></tr>'; }
+  return h+'</table>';
+}
+function renderConfirm(){
+  var o = state.lastOrder || demoOrder();
+  var st = storeById(o.store);
+  $('confirmGrid').innerHTML =
+      '<div class="confirm-cell"><small>Order Number</small><b>'+o.no+'</b></div>'
+    + '<div class="confirm-cell"><small>Pickup Store</small><b>'+st.name+'</b><br><span style="font-size:13px; color:var(--muted);">'+st.addr+'</span></div>'
+    + '<div class="confirm-cell"><small>Pickup Slot</small><b>'+o.date+' · '+o.slot+'</b></div>'
+    + '<div class="confirm-cell"><small>Order Status</small><span class="badge badge-pending">'+o.status+'</span></div>'
+    + '<div class="confirm-cell"><small>Receipt Sent To</small><b style="font-size:14.5px;">'+o.email+'</b></div>'
+    + '<div class="confirm-cell"><small>Total Paid (Stripe)</small><b>'+money(o.total)+'</b></div>';
+  $('confirmItems').innerHTML = '<h2 class="sec">Your boxes</h2>' + itemsListHTML(o.items);
+}
+
+/* ==================== ADMIN ==================== */
+function adminLogin(ev){ ev.preventDefault(); go('admin'); toast('Welcome back, Mark'); return false; }
+function statusBadge(s){
+  var cls = s==='Pending' ? 'badge-pending' : (s==='Packed' ? 'badge-packed' : 'badge-picked');
+  return '<span class="badge '+cls+'">'+s+'</span>';
+}
+function orderItemsText(o){ var parts=[]; for(var k in o.items) parts.push(boxById(k).name+' × '+o.items[k]); return parts.join(', '); }
+function renderAdmin(){
+  var today = state.orders, rev=0, pend=0, picked=0;
+  today.forEach(function(o){ rev+=o.total; if(o.status==='Pending') pend++; if(o.status==='Picked Up') picked++; });
+  $('statGrid').innerHTML =
+      '<div class="stat"><small>Orders Today</small><div class="num">'+today.length+'</div></div>'
+    + '<div class="stat"><small>Revenue Today</small><div class="num">'+money(rev)+'</div></div>'
+    + '<div class="stat"><small>Awaiting Packing</small><div class="num">'+pend+'</div></div>'
+    + '<div class="stat"><small>Picked Up</small><div class="num">'+picked+'</div></div>';
+  var h='<tr><th>Order</th><th>Customer</th><th>Boxes</th><th>Store</th><th>Slot</th><th>Total</th><th>Status</th></tr>';
+  today.forEach(function(o){
+    h += '<tr class="clickable" onclick="openAdminOrder(\''+o.no+'\')"><td><b>'+o.no+'</b></td><td>'+o.customer+'</td><td>'+orderItemsText(o)+'</td><td>'+storeById(o.store).name+'</td><td>'+o.slot+'</td><td>'+money(o.total)+'</td><td>'+statusBadge(o.status)+'</td></tr>';
+  });
+  $('adminTable').innerHTML = h;
+}
+function openAdminOrder(no){
+  for(var i=0;i<state.orders.length;i++) if(state.orders[i].no===no) state.currentAdminOrder = state.orders[i];
+  go('aorder');
+}
+function renderAdminOrder(){
+  var o = state.currentAdminOrder || state.orders[1];
+  state.currentAdminOrder = o;
+  $('aorderCrumb').textContent = 'Order '+o.no;
+  var st = storeById(o.store);
+  var steps=['Pending','Packed','Picked Up'], cur=steps.indexOf(o.status), flow='';
+  steps.forEach(function(s,i){ flow += '<span class="status-step'+(i<=cur?' done':'')+'">'+s+'</span>'; if(i<2) flow += '<span class="status-arrow">→</span>'; });
+  $('aorderMain').innerHTML =
+      '<h1 class="page" style="font-size:24px;">Order '+o.no+' '+statusBadge(o.status)+'</h1>'
+    + '<div class="status-flow">'+flow+'</div>'
+    + '<table class="contents-table">'
+    + '<tr><td>Customer</td><td class="qty" style="color:var(--ink);"><b>'+o.customer+'</b> · '+o.email+'</td></tr>'
+    + '<tr><td>Pickup store</td><td class="qty" style="color:var(--ink);">'+st.name+' — '+st.addr+'</td></tr>'
+    + '<tr><td>Pickup slot</td><td class="qty" style="color:var(--ink);">'+o.date+' · '+o.slot+'</td></tr>'
+    + '<tr><td>Total paid (Stripe)</td><td class="qty" style="color:var(--ink);"><b>'+money(o.total)+'</b></td></tr></table>'
+    + '<h2 class="sec">Boxes to pack</h2>' + itemsListHTML(o.items);
+  var act='';
+  if(o.status==='Pending') act = '<button class="btn btn-primary btn-block" onclick="setOrderStatus(\'Packed\')">📦 Mark as Packed</button>';
+  else if(o.status==='Packed') act = '<button class="btn btn-primary btn-block" onclick="setOrderStatus(\'Picked Up\')">✅ Mark as Picked Up</button>';
+  else act = '<div class="pickup-summary" style="margin-top:0;">✅ This order has been picked up. No further action needed.</div>';
+  $('aorderActions').innerHTML = act;
+}
+function setOrderStatus(s){
+  state.currentAdminOrder.status = s;
+  toast('Order '+state.currentAdminOrder.no+' is now '+s+' — customer notified by SMS');
+  renderAdminOrder();
+}
+
+/* ==================== ADMIN CAPS ==================== */
+function renderCaps(){
+  var h='<tr><th>Box Type</th><th>Store</th><th>Weekly Cap</th><th>Sold This Week</th><th>Remaining</th><th>Availability</th></tr>';
+  state.caps.forEach(function(c,i){
+    var rem = c.cap - c.sold;
+    h += '<tr><td><b>'+boxById(c.box).name+'</b></td><td>'+storeById(c.store).name+'</td>'
+      + '<td><input class="cap" type="number" min="0" value="'+c.cap+'" onchange="capChange('+i+', this.value)"></td>'
+      + '<td>'+c.sold+'</td><td class="'+(rem<=5?'low':'')+'"><b>'+rem+'</b></td>'
+      + '<td>'+(rem<=0?'<span class="badge badge-pending">Sold out</span>':(rem<=5?'<span class="badge badge-pending">Low</span>':'<span class="badge badge-picked">On sale</span>'))+'</td></tr>';
+  });
+  $('capsTable').innerHTML = h;
+}
+function capChange(i,v){ var n=parseInt(v,10); if(!isNaN(n) && n>=0){ state.caps[i].cap=n; renderCaps(); } }
+function saveCaps(){ toast('Weekly inventory caps saved — storefront updated'); }
+
+/* ==================== DEMO SEED (for standalone screen previews, e.g. ?demo=1#cart) ==================== */
+(function(){
+  if(/[?&]demo=1/.test(location.search)){
+    state.cart = { family:1, treat:1 };
+    state.store='downtown'; state.dateIdx=0; state.slotIdx=2;
+  }
+})();
+
+show(location.hash.replace('#','')||'home');
+</script>
+</body>
+</html>
